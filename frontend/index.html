@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Organize your thoughts with NotesHub.">
+    <title>NotesHub | Manage Your Notes</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <span>NotesHub</span>
+        </div>
+
+        <button class="create-btn" id="createBtn">
+            <span>＋</span> Create Note
+        </button>
+
+        <div class="nav-section">
+            <p class="nav-heading">MENU</p>
+
+            <button class="nav-link active" data-filter="all">
+                <span>▦</span> All Notes
+                <span class="nav-count" id="allCount">0</span>
+            </button>
+
+            <button class="nav-link" data-filter="pinned">
+                <span>☆</span> Pinned Notes
+            </button>
+        </div>
+
+        <div class="nav-section">
+            <p class="nav-heading">CATEGORIES</p>
+
+            <button class="nav-link" data-category="Work">
+                <span class="category-dot work"></span> Work
+            </button>
+
+            <button class="nav-link" data-category="Personal">
+                <span class="category-dot personal"></span> Personal
+            </button>
+
+            <button class="nav-link" data-category="Study">
+                <span class="category-dot study"></span> Study
+            </button>
+
+            <button class="nav-link" data-category="Ideas">
+                <span class="category-dot ideas"></span> Ideas
+            </button>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="nav-link" id="themeBtn">
+                <span id="themeIcon">☾</span> Toggle Theme
+            </button>
+            <p class="sidebar-footer">Your thoughts, organized.</p>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <button class="menu-btn" id="menuBtn">☰</button>
+
+            <div class="breadcrumb">
+                Workspace <span>/</span> <strong id="pageTitle">All Notes</strong>
+            </div>
+
+            <div class="top-actions">
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input type="text" id="searchInput"
+                           placeholder="Search your notes...">
+                    <kbd>⌘ K</kbd>
+                </div>
+                <div class="avatar">U</div>
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR WORKSPACE</p>
+                    <h1 id="heading">All Notes</h1>
+                    <p class="subtitle">Capture your thoughts and keep everything organized.</p>
+                </div>
+
+                <button class="primary-btn" id="newNoteBtn">
+                    ＋ New Note
+                </button>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">▤</div>
+                    <div>
+                        <p>Total Notes</p>
+                        <h2 id="totalStat">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon yellow">☆</div>
+                    <div>
+                        <p>Pinned Notes</p>
+                        <h2 id="pinnedStat">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div>
+                        <p>Categories</p>
+                        <h2 id="categoryStat">0</h2>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Notes section -->
+            <div class="notes-header">
+
+                <div>
+                    <h2>Your Notes</h2>
+                    <p id="notesSubtitle">All your thoughts in one place</p>
+                </div>
+
+                <select id="sortSelect" aria-label="Sort notes">
+                    <option value="newest">Recently updated</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="az">Alphabetical</option>
+                </select>
+
+            </div>
+
+            <div class="notes-grid" id="notesGrid"></div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                <div class="empty-icon">✎</div>
+                <h3>No notes found</h3>
+                <p>Create a new note or try another search.</p>
+                <button class="primary-btn" id="emptyCreateBtn">
+                    Create your first note
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+
+<!-- Note Editor Modal -->
+<div class="modal-overlay" id="noteModal" hidden>
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <h2 id="modalTitle">Create a Note</h2>
+            <button class="close-btn" id="closeModal">×</button>
+        </div>
+
+        <form id="noteForm">
+
+            <label for="noteTitle">Note Title</label>
+            <input type="text" id="noteTitle"
+                   placeholder="Give your note a title..."
+                   maxlength="100" required>
+
+            <label for="noteContent">Content</label>
+            <textarea id="noteContent"
+                      placeholder="Start writing your thoughts..."
+                      rows="9" required></textarea>
+
+            <label for="noteCategory">Category</label>
+            <select id="noteCategory">
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+                <option value="Study">Study</option>
+                <option value="Ideas">Ideas</option>
+            </select>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="cancelBtn">
+                    Cancel
+                </button>
+                <button type="submit" class="primary-btn" id="saveBtn">
+                    Save Note
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="logic.js"></script>
+</body>
+</html>
