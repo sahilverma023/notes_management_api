@@ -1,5 +1,6 @@
 const express= require('express');
 const cors= require('cors');
+const noteRoutes = require('./routes/noteRoutes');
 
 const app = express();
 
@@ -15,5 +16,8 @@ app.get('/api/health',(req,res) =>{
         Message:"note management api is running"
     });
 } );
+
+//notes api routes
+app.use('/api/notes',noteRoutes);
 
 module.exports =app;
