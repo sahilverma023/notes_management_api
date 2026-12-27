@@ -1,6 +1,7 @@
 const express= require('express');
 const cors= require('cors');
 const noteRoutes = require('./routes/noteRoutes');
+const errorMiddleware =require('./middlewares/errorMiddleware');
 
 const app = express();
 
@@ -8,6 +9,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
 
 // test route
 app.get('/api/health',(req,res) =>{
@@ -20,4 +22,6 @@ app.get('/api/health',(req,res) =>{
 //notes api routes
 app.use('/api/notes',noteRoutes);
 
+//error handling middleware
+app.use(errorMiddleware);
 module.exports =app;

@@ -24,7 +24,7 @@ const createNoteValidation =[
     body('category')
     .optional()
     .isIn(['work','personal','study', 'Ideas'])
-    .withMessage('invalid category'),
+    .withMessage('Invalid category'),
 
     body('isPinned')
     .optional()
@@ -68,3 +68,18 @@ const updateNotesValidation = [
 
 ];
 
+//validation for id in get and delete request
+
+const noteIdValidation =[
+    param('id')
+    .isMongoId()
+    .withMessage('invalid note id')
+
+];
+
+
+module.exports = {
+    createNoteValidation,
+    updateNotesValidation,
+    noteIdValidation
+};

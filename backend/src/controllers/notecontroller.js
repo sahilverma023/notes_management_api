@@ -1,34 +1,21 @@
 const Note = require('../models/note');
+const AppError = require('../utils/AppError.js');
+const asyncHandler =require('../utils/asyncHandler');
 
-const createNote = async(req,res) => {
-    try{
-        const {title,content,category,isPinned} =req.body;
-        
-        const note = await Note.create(
-            {
-                title,
-                content,
-                category,
-                isPinned
-            });
-            res.status(201).json({
+// create note
+
+const createNote = asyncHandler(async(req,res) => {
+    
+    const note = await note.create(req.body);
+    res.status(201).json({
                 success:true,
                 message:'note cretated successfully',
                 data:note
             });
+});
 
-    }catch (error){
-        res.status(400).json({
-            success:false,
-            message:error.message
-        });
-    }
+const getAllNotes = asyncHandler (async (req,res) => {
     
-
-};
-
-const getAllNotes =async (req,res) => {
-    try{
         const notes = await Note.find().sort({updatedAt: -1});
 
         res.status(200).json({
@@ -36,110 +23,83 @@ const getAllNotes =async (req,res) => {
             count: notes.length,
             data: notes
         });
-    }catch(error){
-        res.status(500).json({
-            success:false,
-            message:error.message
-        })
-    }
 
-};
+});
 
 //get single note bt id
 
-const getNoteByid =async (req,res) => {
-    try{
-        const note = await Note.findById(req.params.id);
-        if (!note){
-            return res.status(400).json({
-                success:false,
-                message:'note not found'
-            });
-        }
-        res.status(200).json({
-            success:true,
-            data:note
-        });
-    }catch (error){
-        res.status(400).json({
-            success:false,
-            message: error.message
-        })
+const getNoteById = asyncHandler(async (req, res) => {
+    const note = await Note.findById(req.params.id);
+
+    if (!note) {
+        throw new AppError('Note not found', 404);
     }
-};
+
+    res.status(200).json({
+        success: true,
+        data: note
+    });
+});
 
 //update a note
 
-const updateNote = async(req,res) => {
-    try{
-        const{title,content,category,isPinned} =req.body;
+const updateNote =  asyncHandler(async(req,res) => {
+    const allowedFields =[
+        'title',
+        'content',
+        'category',
+        'isPinned'
+    ];
+    const updateData = {};
 
-        const updateData ={};
-
-        if (title !== undefined) updateData.title =title;
-        if (content!==undefined) updateData.content =content;
-        if (category !== undefined) updateData.category = category;
-        if (isPinned !== undefined) updateData.isPinned = isPinned;
-
-        const note =await Note.findByIdAndUpdate(
-            req.params.id,
-            updateData,{
-                new:true,
-                runValidator:true
-            }
-        );
-
-        if (!note){
-            return res.status(404).json({
-                success:false,
-                message:'note not found'
-            });
+    allowedFields.forEach((field) => {
+        if (req.body[field] !== undefined){
+            updateData[field]= req.body[field];
         }
+    });
 
-        res.status(200).json({
-            success:true,
-            message:'note updated succesfully',
-            data:note
-        });
+    const note = await Note.findByIdAndUpdate(
+        req.params.id,
+        updateData,
+        {
+            new:true,
+            runValidator : true
+        }
+    );
 
-    }catch(error){
-        res.status(400).json({
-            success:false,
-            message:error.message
-        });
+    if (!note){
+        throw new AppError('note not found',404);
     }
-};
+
+    res.status(200).json({
+        success:true,
+        message:'note updated successfully',
+        data:note
+    });
+});
+  
 
 //delete
 
-const deleteNote =async(req,res) =>{
-    try{
-        const note = await Note.findByIdAndDelete(req.params.id);
-        if(!note){
-            return res.status(404).json({
-                success:false,
-                message:'Note not found'
-            });
-        }
-        res.status(200).json({
-            success:true,
-            message: 'note deleted successfuly'
-        });
-    }catch(error){
-        res.status(400).json({
-            success:false,
-            message:error.message
-        });
+const deleteNote = asyncHandler(async (req, res) => {
+    const note = await Note.findByIdAndDelete(req.params.id);
+
+    if (!note) {
+        throw new AppError('Note not found', 404);
     }
 
-};
+    res.status(200).json({
+        success: true,
+        message: 'Note deleted successfully'
+    });
+});
 
 //exports all controller function
 
 module.exports ={
     createNote,
     getAllNotes,
-    getNoteByid,
+    getNoteById,
     updateNote,
     deleteNote
 };
