@@ -1,0 +1,8 @@
+# node dependencies 
+node_modules/
+**/node_modules
+#enviroment varuabels
+.env
+**/.env
+.env.local
+**/.env.local

@@ -15,12 +15,96 @@ const createNote = asyncHandler(async(req,res) => {
 });
 
 const getAllNotes = asyncHandler (async (req,res) => {
-    
-        const notes = await Note.find().sort({updatedAt: -1});
+    //extract query parameter
+    const {
+        search,
+        category,
+        pinned,
+        sort= 'latest',
+        page =1,
+        limit=20
+    }= req.query;
+
+    //validate pagination
+    const pageNumber =Number(page);
+    const limitNumber = Number(limit);
+
+    if(
+        !Number.isInteger(pageNumber)||
+        !Number.isInteger(limitNumber) ||
+        pageNumber <1 ||
+        limitNumber<1 ||
+        limitNumber>100
+    ){
+        throw new AppError(
+            'page must be positive or limit numbeer between 100',
+            400
+        );
+    }
+    //built mongo db filter
+    const filter ={};
+
+    //search title and content
+    if(search && search.trim()){
+        const safeSearch = search.trim().replace(
+            /[.*+?^${}()|[\]\\]/g,
+            '\\$&'
+        );
+
+        filter.$or =[
+            {title: {$regex:safeSearch,$options :'i'}},
+            {content:{$regex:safeSearch,$options:'i'}}
+        ];
+    }
+    // filter by category
+    if (category){
+        if (!['Work', 'Personal', 'Study', 'Ideas'].includes(category)){
+            throw new AppError('invalid category',400);
+        }
+        filter.category = category;
+    }
+
+    // filter pinned notes
+    if(pinned !== undefined){
+        if (pinned !=='true' && pinned !== 'false'){
+            throw new AppError('Pinned must be true or false', 400);
+        }
+        filter.isPinned = pinned === 'true'
+    }
+
+    // configure sorting
+       const sortOptions = {
+        latest: { updatedAt: -1 },
+        oldest: { createdAt: 1 },
+        alphabetical: { title: 1 }
+    };
+
+    if (!sortOptions[sort]) {
+        throw new AppError('Invalid sort option', 400);
+    }
+// calculate pagination
+const skip =(pageNumber -1)*limitNumber;
+
+//fetch notes amd total count
+
+const[notes,totalNotes] =await Promise.all([
+    Note.find(filter)
+    .sort(sortOptions[sort])
+    .skip(skip)
+    .limit(limitNumber),
+
+    Note.countDocuments(filter)
+]);
+
+//send response
+
 
         res.status(200).json({
             success:true,
             count: notes.length,
+            totalNotes,
+            currentPage: pageNumber,
+            totalPages: Math.ceil(totalNotes / limitNumber),
             data: notes
         });
 
